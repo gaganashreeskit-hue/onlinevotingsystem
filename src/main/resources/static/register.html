@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - Online Voting System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="logo"><span>📝</span></div>
+    <h1>Create Account</h1>
+    <p class="subtitle">Register to participate in voting</p>
+
+    <label>Full Name</label>
+    <input type="text" id="name" placeholder="Enter your full name" />
+
+    <label>Email Address</label>
+    <input type="email" id="email" placeholder="Enter your email" />
+
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Create a password" />
+
+    <label>Confirm Password</label>
+    <input type="password" id="confirmPassword" placeholder="Confirm your password" />
+
+    <button onclick="register()">Create Account →</button>
+    <button class="secondary" onclick="window.location.href='index.html'">
+      ← Back to Login
+    </button>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    async function register() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (!name || !email || !password || !confirmPassword) {
+        showMessage('Please fill all fields!', 'error');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMessage('Passwords do not match!', 'error');
+        return;
+      }
+
+      if (password.length < 4) {
+        showMessage('Password must be at least 4 characters!', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/users/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          showMessage('Account created successfully! Redirecting...', 'success');
+          setTimeout(() => window.location.href = 'index.html', 2000);
+        } else {
+          showMessage(data.message || 'Registration failed!', 'error');
+        }
+      } catch (err) {
+        showMessage('Server error. Try again.', 'error');
+      }
+    }
+
+    function showMessage(msg, type) {
+      const el = document.getElementById('message');
+      el.textContent = msg;
+      el.className = 'message ' + type;
+    }
+  </script>
+</body>
+</html>

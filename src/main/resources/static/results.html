@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voting Results</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .candidate-card {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vote-bar-bg {
+      background: #eee;
+      border-radius: 5px;
+      height: 10px;
+      margin-top: 6px;
+      width: 200px;
+    }
+    .vote-bar {
+      height: 10px;
+      background: #4CAF50;
+      border-radius: 5px;
+    }
+    .winner {
+      border-color: #4CAF50;
+      background: #f0fff0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" style="max-width:550px">
+    <h1>📊 Live Results</h1>
+    <div id="results">Loading...</div>
+    <br>
+    <button onclick="window.location.href='index.html'"
+      style="background:#555">
+      🔙 Back to Login
+    </button>
+  </div>
+
+  <script>
+    async function loadResults() {
+      const res = await fetch('/api/candidates/results');
+      const candidates = await res.json();
+      const total = candidates.reduce((s, c) => s + c.voteCount, 0);
+      const container = document.getElementById('results');
+
+      if (candidates.length === 0) {
+        container.innerHTML = '<p>No results yet.</p>';
+        return;
+      }
+
+      container.innerHTML = candidates.map((c, i) => {
+        const pct = total ? Math.round((c.voteCount / total) * 100) : 0;
+        return `
+          <div class="candidate-card ${i === 0 ? 'winner' : ''}">
+            <div>
+              <strong>${i === 0 ? '🏆 ' : ''}${c.name}</strong>
+              <div style="color:#777;font-size:13px">${c.party}</div>
+              <div class="vote-bar-bg">
+                <div class="vote-bar" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <strong>${c.voteCount}</strong> votes<br>
+              <span style="color:#777;font-size:13px">${pct}%</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    loadResults();
+    // Auto refresh every 5 seconds
+    setInterval(loadResults, 5000);
+  </script>
+</body>
+</html>

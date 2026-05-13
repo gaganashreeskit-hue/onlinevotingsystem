@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cast Your Vote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🗳️ Cast Your Vote</h1>
+    <p id="welcomeMsg" style="text-align:center;margin-bottom:1rem;color:#555"></p>
+
+    <label for="candidateSelect">Select Candidate</label>
+    <select id="candidateSelect">
+      <option value="">-- Loading candidates... --</option>
+    </select>
+
+    <button onclick="castVote()">Submit Vote</button>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    const userId = localStorage.getItem('userId');
+    const userName = localStorage.getItem('userName');
+
+    if (!userId) window.location.href = 'index.html';
+
+    document.getElementById('welcomeMsg').textContent = 'Welcome, ' + userName + '!';
+
+    async function loadCandidates() {
+      const res = await fetch('/api/candidates/all');
+      const candidates = await res.json();
+      const select = document.getElementById('candidateSelect');
+      select.innerHTML = '<option value="">-- Select a candidate --</option>';
+      candidates.forEach(c => {
+        select.innerHTML += `<option value="${c.id}">${c.name} (${c.party})</option>`;
+      });
+    }
+
+    async function castVote() {
+      const candidateId = document.getElementById('candidateSelect').value;
+
+      if (!candidateId) {
+        showMessage('Please select a candidate!', 'error');
+        return;
+      }
+
+      const res = await fetch(
+        `/api/candidates/vote?userId=${userId}&candidateId=${candidateId}`,
+        { method: 'POST' }
+      );
+      const text = await res.text();
+
+      if (res.ok) {
+        showMessage(text, 'success');
+        setTimeout(() => window.location.href = 'results.html', 2000);
+      } else {
+        showMessage(text, 'error');
+      }
+    }
+
+    function showMessage(msg, type) {
+      const el = document.getElementById('message');
+      el.textContent = msg;
+      el.className = 'message ' + type;
+    }
+
+    loadCandidates();
+  </script>
+</body>
+</html>
